@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartEyes - Realtime Monitoring</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #003366; 
+            color: white;
+            overflow-x: hidden;
+            display: flex;
+        }
+
+        /* Sidebar Trigger */
+        .sidebar-trigger {
+            height: 100vh;
+            width: 60px;
+            background-color: #001a33;
+            position: fixed;
+            left: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+            cursor: pointer;
+            z-index: 1000;
+            transition: background 0.3s;
+        }
+        .sidebar-trigger:hover { background-color: #002b52; }
+        .menu-icon { font-size: 24px; margin-bottom: 10px; }
+
+        /* Extra Panel */
+        .extra-panel {
+            height: 100vh;
+            width: 200px;
+            background-color: #002244; 
+            position: fixed;
+            left: -300px; 
+            top: 0;
+            z-index: 999;
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 5px 0 15px rgba(0,0,0,0.5);
+            padding: 20px 20px 20px 80px; 
+        }
+        .extra-panel.active { left: 0; }
+        .extra-panel h2 { border-bottom: 2px solid #0055aa; padding-bottom: 10px; font-size: 1.2rem; }
+        
+        /* ปรับสไตล์ปุ่มให้เป็น Link */
+        .option-item {
+            padding: 15px;
+            margin: 10px 0;
+            background: #004080;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none; /* ลบเส้นใต้ลิงก์ */
+            color: white; /* สีตัวอักษร */
+            font-size: 0.95rem;
+        }
+        .option-item:hover { background: #0066cc; transform: translateX(5px); color: #00d4ff; }
+
+        .option-item.analytics {
+            background: #2d3748;
+            border-left: 4px solid #00d4ff;
+        }
+        .option-item.analytics:hover {
+            background: #4a5568;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 60px; 
+            width: calc(100% - 60px);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;     
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        h1 { font-size: 3.5rem; margin-bottom: 10px; color: #00d4ff; }
+        .purpose { font-size: 1.2rem; max-width: 700px; line-height: 1.6; margin-bottom: 40px; color: #cbd5e0; }
+        
+        .how-to-use {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: left;
+            max-width: 600px;
+            border-left: 5px solid #00d4ff;
+        }
+        .how-to-use h3 { margin-top: 0; color: #00d4ff; }
+        .how-to-use ol { padding-left: 20px; line-height: 1.8; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar-trigger" onclick="toggleSidebar()">
+        <div class="menu-icon">☰</div>
+        <span style="writing-mode: vertical-rl; text-orientation: mixed; letter-spacing: 5px;">OPTIONS</span>
+    </div>
+
+    <div class="extra-panel" id="sidePanel">
+        <h2>Menu Options</h2>
+        <a href="Camera.html" class="option-item">📹 Realtime Cam</a>
+        <a href="Replay.html" class="option-item">⏪ Replay Video</a>
+        <a href="Table.html" class="option-item">⚠️ Incidence List</a>
+        <a href="Smart Eyes Tracking Drive Mortercycle Don't Wear A Helmet.html" class="option-item analytics">📊 SmartEyes-DashBoard</a>
+    </div>
+
+    <div class="main-content">
+        <h1>Welcome To SmartEyes</h1>
+        <p class="purpose">
+            This website use for check realtime event, replay video form camera <br>
+            and check all list incidence happen from what our camera captured.
+        </p>
+
+        <div class="how-to-use">
+            <h3>How to use this website:</h3>
+            <ol>
+                <li>Click Left Tab to open click option</li>
+                <li>Click what option you want:
+                    <ul>
+                        <li><b>First option:</b> realtime cam to check what happen now</li>
+                        <li><b>Second option:</b> replay it can replay video what happen before</li>
+                        <li><b>Third option:</b> check all incidence what happen all list per day</li>
+                        <li><b>Fourth option:</b> check analytics graph to see statistics and trends</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const panel = document.getElementById('sidePanel');
+            panel.classList.toggle('active');
+        }
+    </script>
+
+</body>
+</html>

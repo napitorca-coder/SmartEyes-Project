@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Video Replay System</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f4; }
+        .video-list { display: grid; gap: 10px; }
+        .video-item { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        a { color: #007bff; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>ระบบดูวิดีโอย้อนหลัง (ทุกๆ 1 ชม.)</h1>
+    <div class="video-list">
+        {% for file in files %}
+        <div class="video-item">
+            <span>ไฟล์บันทึก: {{ file }}</span>
+            <a href="/video/{{ file }}" target="_blank"> [เปิดดูคลิป]</a>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

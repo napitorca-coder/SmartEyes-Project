@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartEyes - Incident Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --primary-glow: rgba(74, 144, 226, 0.3);
+            --primary-light: #eef5ff;
+            --bg: #070738;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --card-shadow: 0 20px 40px rgba(0,0,0,0.06);
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .header-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 900px;
+            margin: 0 auto 50px auto;
+            background: white;
+            padding: 30px 40px;
+            border-radius: 28px;
+            border: 1px solid rgba(74, 144, 226, 0.15);
+            box-shadow: var(--card-shadow);
+        }
+
+        .header-titles h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -1px; color: var(--text-main); }
+        .header-titles p { margin: 6px 0 0 0; color: var(--text-muted); font-size: 15px; font-weight: 600; opacity: 0.8; }
+
+        .controls-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 220px;
+        }
+
+        .selector-wrapper {
+            position: relative;
+            display: block;
+            width: 100%;
+        }
+
+        .selector-box {
+            appearance: none;
+            width: 100%;
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            background: white;
+            border: 2px solid var(--primary-light);
+            border-radius: 15px;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s ease;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234a90e2' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+        }
+
+        .selector-box:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: 0 8px 20px rgba(74, 144, 226, 0.12);
+        }
+
+        .selector-box:focus {
+            background-color: var(--primary);
+            color: white;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        }
+
+        .charts-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 40px;
+            border-radius: 35px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .no-data-msg {
+            position: absolute;
+            top: 55%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: #94a3b8;
+            font-size: 16px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 14px 28px;
+            border-radius: 16px;
+            border: 2px dashed #cbd5e1;
+            z-index: 5;
+        }
+
+        h3 { margin: 0 0 35px 0; color: var(--text-muted); font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: 3px; }
+    </style>
+</head>
+<body>
+
+    <div class="header-card">
+        <div class="header-titles">
+            <h2 id="displayTitle">Riding a motorcycle without wearing a helmet.</h2>
+            <p>Incident Analytics 2026</p>
+        </div>
+
+        <div class="controls-group">
+            <div class="selector-wrapper">
+                <select id="typeSelect" class="selector-box" onchange="navigateType()">
+                    <option value="helmet" selected>Riding without helmet</option>
+                    <option value="accident">Road Accident</option>
+                    <option value="weapon">Weapon In Public</option>
+                </select>
+            </div>
+
+            <div class="selector-wrapper">
+                <select id="monthSelect" class="selector-box" onchange="updateDashboard()">
+                    <option value="0">January</option>
+                    <option value="1">February</option>
+                    <option value="2">March</option>
+                    <option value="3">April</option>
+                    <option value="4" selected>May</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="charts-wrapper" id="chartsContainer"></div>
+
+    <script>
+        const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+        function navigateType() {
+            const type = document.getElementById('typeSelect').value;
+            const title = document.getElementById('displayTitle');
+            
+            const titles = {
+                'helmet': "Riding a motorcycle without wearing a helmet.",
+                'accident': "Road Accident Reports",
+                'weapon': "Weapon In Public Detection"
+            };
+            
+            title.innerText = titles[type] || "Incident Report";
+            updateDashboard(); 
+        }
+
+        function updateDashboard() {
+            const container = document.getElementById('chartsContainer');
+            container.innerHTML = ''; 
+            const type = document.getElementById('typeSelect').value;
+            const monthIdx = parseInt(document.getElementById('monthSelect').value);
+            const year = 2026;
+            const hasData = (monthIdx === 4); 
+
+            const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+            let currentDay = 1;
+
+          
+            const config = {
+                'helmet': { max: 10000, minVal: 2000, range: 6000 },
+                'accident': { max: 100, minVal: 5, range: 20 },
+                'weapon': { max: 20, minVal: 0, range: 5 }
+            }[type];
+
+            for (let w = 1; w <= 5; w++) {
+                let labels = [];
+                for (let i = 0; i < 7; i++) {
+                    if (currentDay <= daysInMonth) {
+                        const dateObj = new Date(year, monthIdx, currentDay);
+                        labels.push(`${dayNames[dateObj.getDay()]} ${currentDay}`);
+                        currentDay++;
+                    }
+                }
+
+                if (labels.length > 0) {
+                    const card = document.createElement('div');
+                    card.className = 'chart-card';
+                    let overlay = !hasData ? '<div class="no-data-msg">No Data For This Week</div>' : '';
+                    card.innerHTML = `<h3>Week ${w}</h3>${overlay}<div style="height: 260px; ${!hasData ? 'opacity: 0.02;' : ''}"><canvas id="chartW${w}"></canvas></div>`;
+                    container.appendChild(card);
+                    renderChart(`chartW${w}`, labels, hasData, config);
+                }
+            }
+        }
+
+        function renderChart(id, labels, hasData, config) {
+            const ctx = document.getElementById(id).getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Incident',
+                        data: labels.map(() => hasData ? Math.floor(Math.random() * config.range) + config.minVal : 0),
+                        borderColor: hasData ? '#4a90e2' : '#f1f5f9',
+                        backgroundColor: 'rgba(74, 144, 226, 0.05)',
+                        fill: hasData,
+                        tension: 0.42,
+                        borderWidth: 5, 
+                        pointRadius: hasData ? 7 : 0,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#4a90e2',
+                        pointBorderWidth: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            max: config.max, 
+                            grid: { color: '#f1f5f9' },
+                            ticks: { 
+                                display: hasData, 
+                                color: '#475569', 
+                                font: { weight: '700' },
+                                callback: function(value) {
+                                    return value.toLocaleString(); 
+                                }
+                            }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            ticks: { color: '#475569', font: { weight: '700' } }
+                        }
+                    }
+                }
+            });
+        }
+        updateDashboard();
+    </script>
+</body>
+</html>

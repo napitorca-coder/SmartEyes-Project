@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Face Detection Logs</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: #ffffff;
+            padding: 40px; 
+            color: #333;
+        }
+        h2 { 
+            font-weight: 300; 
+            margin-bottom: 30px; 
+            letter-spacing: 1px;
+        }
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            background: transparent;
+        }
+        
+        th { 
+            text-align: left; 
+            padding: 15px 10px;
+            font-weight: 600;
+            color: #888;
+            border-bottom: 2px solid #eee; 
+            text-transform: uppercase;
+            font-size: 13px;
+        }
+        
+        td { 
+            padding: 20px 10px;
+            border-bottom: 1px solid #f0f0f0; 
+            vertical-align: middle;
+        }
+
+        tr:nth-child(even) { background-color: transparent; }
+        
+        tr:hover { background-color: #fafafa; }
+
+        .status-tag { 
+            padding: 4px 12px; 
+            border-radius: 4px; 
+            background: #e6fcf5; 
+            color: #0ca678; 
+            font-size: 12px; 
+            font-weight: 500;
+        }
+
+        .photo-thumbnail { 
+            width: 80px; 
+            height: auto; 
+            border-radius: 4px; 
+            cursor: pointer;
+            filter: grayscale(20%); 
+            transition: 0.3s;
+        }
+        .photo-thumbnail:hover { 
+            filter: grayscale(0%);
+            transform: translateY(-2px);
+        }
+
+        .modal { display: none; position: fixed; z-index: 1000; padding-top: 50px; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(255,255,255,0.95); }
+        .modal-content { margin: auto; display: block; max-height: 80%; border-radius: 8px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); animation: zoom 0.3s; }
+        #modalTime { color: #555; text-align: center; margin-top: 15px; font-weight: bold; }
+        .close { position: absolute; top: 15px; right: 35px; color: #333; font-size: 40px; cursor: pointer; }
+        @keyframes zoom { from {transform:scale(0.9); opacity: 0;} to {transform:scale(1); opacity: 1;} }
+    </style>
+</head>
+<body>
+    <h2>Face Detection Logs</h2>
+    
+    <table id="faceTable">
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Faces</th>
+                <th>Captured View</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            </tbody>
+    </table>
+
+    <div id="imageModal" class="modal">
+        <span class="close">&times;</span>
+        <img class="modal-content" id="img01">
+        <div id="modalTime"></div>
+    </div>
+
+    <script>
+        const bc = new BroadcastChannel('face_data_channel');
+        const tableBody = document.getElementById('tableBody');
+        const modal = document.getElementById("imageModal");
+        const modalImg = document.getElementById("img01");
+        const modalTime = document.getElementById("modalTime");
+        const closeSpan = document.getElementsByClassName("close")[0];
+
+        let count = 0;
+
+        bc.onmessage = (event) => {
+            const data = event.data;
+            count++;
+            const imageUrl = URL.createObjectURL(data.imageBlob);
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${count.toString().padStart(2, '0')}</td>
+                <td>${data.time}</td>
+                <td><span class="status-tag">${data.status}</span></td>
+                <td>${data.facesCount} Person(s)</td>
+                <td><img src="${imageUrl}" class="photo-thumbnail" onclick="openModal('${imageUrl}', '${data.time}')"></td>
+            `;
+            tableBody.insertBefore(row, tableBody.firstChild);
+            if (tableBody.rows.length > 20) tableBody.deleteRow(20);
+        };
+
+        function openModal(imgUrl, time) {
+            modal.style.display = "block";
+            modalImg.src = imgUrl;
+            modalTime.innerHTML = `Time: ${time}`;
+        }
+        closeSpan.onclick = () => modal.style.display = "none";
+        window.onclick = (event) => { if (event.target == modal) modal.style.display = "none"; }
+    </script>
+</body>
+</html>
